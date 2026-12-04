@@ -16,5 +16,5 @@ const csp: Plugin = {
 export default defineConfig({
   main: { build: { rollupOptions: { external: ['koffi'] } } },
   preload: {},
-  renderer: { plugins: [react(), csp] },
+  renderer: { plugins: [react(), csp], build: { minify: true } },
 });
