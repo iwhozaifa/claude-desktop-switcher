@@ -50,6 +50,12 @@ Default was running:
 - (c) The main process and all 7 children carried `--user-data-dir=…\_spike\s4`.
 - (d) A before/after comparison of the Default directory's top-level entries showed **no changes**.
 
+**Found during M3 (contradicts the plan's assumption):** launching a profile that is *already running* does not hand over
+to the first instance. The second process shows **"Claude Desktop failed to launch"** and lingers. The switcher therefore
+never re-launches a running profile. It focuses the instance's window with `EnumWindows` + `SetForegroundWindow` (koffi),
+and a profile that lives only in the tray is reported as such. The Default, launched with no arguments the way the Start
+menu does, is assumed to surface normally. That has not been exercised, to avoid disturbing the real Default account.
+
 ## S5: Claude Code credentials
 
 - `%USERPROFILE%\.claude\.credentials.json` is plaintext JSON, holding
