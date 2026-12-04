@@ -12,8 +12,6 @@ export interface Install {
   launcher: string;
   /** The Default account's data directory. Read-only to us. */
   defaultDataDir: string;
-  /** An .exe with Claude's icon, for shortcuts. */
-  iconPath: string | null;
 }
 
 export interface Env { LOCALAPPDATA?: string; APPDATA?: string; USERPROFILE?: string; PATH?: string; PATHEXT?: string }
@@ -22,7 +20,7 @@ const MSIX_FAMILY = 'Claude_pzs8sxrjxfjjc';
 const STORE_FAMILY = 'AnthropicPBC.Claude_fnn82j28hfe8t';
 
 /** Detects the installed Claude Desktop. MSIX first (primary), then Store, then classic Squirrel. */
-export function detectInstall(env: Env, has: (p: string) => boolean = exists, packageExe: (family: string) => string | null = () => null): Install | null {
+export function detectInstall(env: Env, has: (p: string) => boolean = exists): Install | null {
   const local = env.LOCALAPPDATA;
   if (!local) return null;
   const aliases = path.join(local, 'Microsoft', 'WindowsApps');
@@ -37,12 +35,12 @@ export function detectInstall(env: Env, has: (p: string) => boolean = exists, pa
     const modern = path.join(local, 'Claude-Data', family.toLowerCase());
     const legacy = path.join(local, 'Packages', family, 'LocalCache', 'Roaming', 'Claude');
     const defaultDataDir = has(modern) || !has(legacy) ? modern : legacy;
-    return { kind, launcher, defaultDataDir, iconPath: packageExe(family) };
+    return { kind, launcher, defaultDataDir };
   }
   // shortcut: classic Squirrel layout is untested on this machine (MSIX only); paths follow Squirrel convention.
   const classic = path.join(local, 'AnthropicClaude', 'claude.exe');
   if (has(classic) && env.APPDATA) {
-    return { kind: 'classic', launcher: classic, defaultDataDir: path.join(env.APPDATA, 'Claude'), iconPath: classic };
+    return { kind: 'classic', launcher: classic, defaultDataDir: path.join(env.APPDATA, 'Claude') };
   }
   return null;
 }

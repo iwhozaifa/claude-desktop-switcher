@@ -40,7 +40,7 @@ describe('path guards', () => {
 });
 
 describe('launch specs', () => {
-  const install: Install = { kind: 'msix', launcher: 'C:\\L\\claude-desktop.exe', defaultDataDir: 'C:\\D', iconPath: null };
+  const install: Install = { kind: 'msix', launcher: 'C:\\L\\claude-desktop.exe', defaultDataDir: 'C:\\D' };
   it('Default launches with no flags', () => expect(desktopSpawn(install, null)).toEqual({ file: 'C:\\L\\claude-desktop.exe', args: [] }));
   it('profile launches with its data dir', () => expect(desktopSpawn(install, 'C:\\P\\x').args).toEqual(['--user-data-dir=C:\\P\\x']));
   it('copyable commands escape quotes', () => {

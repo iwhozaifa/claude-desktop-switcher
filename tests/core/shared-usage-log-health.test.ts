@@ -99,7 +99,7 @@ describe('redaction (F27)', () => {
 });
 
 describe('health', () => {
-  const install = { kind: 'msix' as const, launcher: 'C:\\L\\claude-desktop.exe', defaultDataDir: 'C:\\D', iconPath: null };
+  const install = { kind: 'msix' as const, launcher: 'C:\\L\\claude-desktop.exe', defaultDataDir: 'C:\\D' };
   it('Claude not installed → error, CLI missing → warn', () => {
     const items = healthCheck({ install: null, cliPath: null, running: new Map(), managedDirs: [], vmLinks: [] });
     expect(items.find((i) => i.id === 'install')?.level).toBe('error');
