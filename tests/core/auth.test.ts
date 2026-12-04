@@ -1,7 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { computeStatus, formatRemaining, readCodeCredentials, readCodeEmail, readCookieExpiry, readDesktopAuth, webkitToUnixMs, type OpenDb } from '../../src/core/auth';
+import { computeStatus, readCodeCredentials, readCodeEmail, readCookieExpiry, readDesktopAuth, webkitToUnixMs, type OpenDb } from '../../src/core/auth';
+import { formatRemaining } from '../../src/core/format';
 import { put, tempDir } from './helpers';
 
 const openDb: OpenDb = (file) => new DatabaseSync(file, { readOnly: true }) as unknown as ReturnType<OpenDb>;
