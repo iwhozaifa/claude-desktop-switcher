@@ -1,0 +1,70 @@
+@font-face {
+  font-family: 'Geist';
+  src: url('../fonts/Geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../fonts/GeistMono.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --font-sans: 'Geist', 'Segoe UI Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Fluid type tied to window width (awwwards: clamp, never breakpoint sizes). */
+  --text-title: clamp(1.75rem, 2.5vw + 1rem, 2.75rem);
+  --text-name: clamp(1.25rem, 1.2vw + 0.9rem, 1.75rem);
+  --text-body: 0.9375rem;
+  --text-small: 0.8125rem;
+  --text-label: 0.6875rem;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+
+  --r-card: 14px;
+  --r-ctl: 8px;
+  --r-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 150ms;
+
+  /* Theme layers (values injected from src/core/palettes.ts THEMES). */
+  --tint: var(--tint-dark);
+  --tint-solid: var(--tint-solid-dark);
+  --card: var(--card-dark);
+  --fg: var(--fg-dark);
+  --muted: var(--muted-dark);
+  --line: oklch(0.95 0 0 / 0.08);
+  --line-strong: oklch(0.95 0 0 / 0.16);
+  --highlight: oklch(1 0 0 / 0.12);
+  --elevated: oklch(0.2 0.01 265 / 0.96);
+  --shadow: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 12px 32px -16px oklch(0 0 0 / 0.6);
+  --ok: #3ecf8e; --warn: #f5b13d; --bad: #f0525f;
+}
+
+/* Accent variables resolve where each card declares its palette, so they live on the card scope. */
+.accent-scope { --acc-text: var(--acc-text-dark, var(--fg)); --acc-on: var(--acc-on-dark, var(--tint-solid)); }
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --tint: var(--tint-light);
+    --tint-solid: var(--tint-solid-light);
+    --card: var(--card-light);
+    --fg: var(--fg-light);
+    --muted: var(--muted-light);
+    --line: oklch(0.2 0.01 265 / 0.10);
+    --line-strong: oklch(0.2 0.01 265 / 0.18);
+    --highlight: oklch(1 0 0 / 0.7);
+    --elevated: oklch(0.985 0.004 80 / 0.98);
+    --shadow: 0 1px 2px oklch(0.2 0.02 265 / 0.06), 0 12px 28px -18px oklch(0.2 0.02 265 / 0.35);
+    --ok: #0f8a57; --warn: #a86500; --bad: #c42a37;
+  }
+  /* Card-scoped: each card sets --acc-text-light etc. */
+  .accent-scope { --acc-text: var(--acc-text-light, var(--fg)); --acc-on: var(--acc-on-light, var(--tint-solid)); }
+}
