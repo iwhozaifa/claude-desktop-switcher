@@ -8,9 +8,9 @@ export function HealthBanner({ items, onRepair }: { items: HealthItem[]; onRepai
   const ref = useRef<HTMLDivElement>(null);
   const shown = items.filter((i) => i.level !== 'ok' && !dismissed.includes(i.id));
   useGSAP(() => {
+    if (shown.length === 0) return;
     gsap.matchMedia().add(MOTION_OK, () => { gsap.from('.banner', { y: -8, opacity: 0, duration: DUR.small, ease: EASE.out, stagger: 0.05 }); });
   }, { dependencies: [shown.map((i) => i.id).join()], scope: ref });
-  if (shown.length === 0) return null;
   return (
     <div className="banner-stack" ref={ref} role="status">
       {shown.map((i) => (

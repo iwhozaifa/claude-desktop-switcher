@@ -80,6 +80,7 @@ export function App() {
 
   const runningKey = vm ? [vm.default, ...vm.desktop].filter((c) => c?.running).map((c) => c!.id).join() : '';
   useGSAP(() => {
+    if (!runningKey) return;
     gsap.matchMedia().add(MOTION_OK, () => {
       return pauseWhenIdle(gsap.to('.dot--running', { opacity: 0.55, duration: 1.2, ease: 'sine.inOut', repeat: -1, yoyo: true }));
     });
