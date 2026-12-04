@@ -13,10 +13,18 @@ export const MOTION_OK = '(prefers-reduced-motion: no-preference)';
 
 export const motionAllowed = (): boolean => window.matchMedia(MOTION_OK).matches;
 
-// Idle loops (the running dot) must not burn CPU while nobody is looking.
-const setPaused = (paused: boolean) => (paused ? gsap.globalTimeline.pause() : gsap.globalTimeline.resume());
-window.addEventListener('blur', () => setPaused(true));
-window.addEventListener('focus', () => setPaused(false));
-document.addEventListener('visibilitychange', () => setPaused(document.hidden));
+/** Idle loops (the running dot) must not burn CPU while nobody is looking. Returns a cleanup. */
+export function pauseWhenIdle(tween: gsap.core.Animation): () => void {
+  const sync = () => (document.hidden || !document.hasFocus() ? tween.pause() : tween.resume());
+  window.addEventListener('blur', sync);
+  window.addEventListener('focus', sync);
+  document.addEventListener('visibilitychange', sync);
+  sync();
+  return () => {
+    window.removeEventListener('blur', sync);
+    window.removeEventListener('focus', sync);
+    document.removeEventListener('visibilitychange', sync);
+  };
+}
 
 export { Flip, gsap, useGSAP };

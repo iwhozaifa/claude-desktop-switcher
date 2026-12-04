@@ -7,7 +7,7 @@ import { HealthBanner } from './components/HealthBanner';
 import type { MenuItem } from './components/OverflowMenu';
 import { ProfileCard } from './components/ProfileCard';
 import { SettingsPanel } from './components/SettingsPanel';
-import { DUR, EASE, Flip, gsap, MOTION_OK, useGSAP } from './motion';
+import { DUR, EASE, Flip, gsap, MOTION_OK, pauseWhenIdle, useGSAP } from './motion';
 
 type Tab = 'desktop' | 'code';
 type DialogState = null | { kind: 'edit' | 'palette' | 'delete'; card: CardVM } | { kind: 'add'; tab: Tab } | { kind: 'settings' };
@@ -30,7 +30,7 @@ export function App() {
   const refresh = useCallback(async () => {
     const [next, h] = await Promise.all([window.api.list(), window.api.health()]);
     // Capture positions only when the set of profiles changes, so Flip can slide the grid into place.
-    if (ids(next) !== ids(vmRef.current) && main.current) flipState.current = Flip.getState(main.current.querySelectorAll('[data-flip-id]'));
+    if (vmRef.current && ids(next) !== ids(vmRef.current) && main.current) flipState.current = Flip.getState(main.current.querySelectorAll('[data-flip-id]'));
     vmRef.current = next;
     setVm(next);
     setHealth(h);
@@ -81,7 +81,7 @@ export function App() {
   const runningKey = vm ? [vm.default, ...vm.desktop].filter((c) => c?.running).map((c) => c!.id).join() : '';
   useGSAP(() => {
     gsap.matchMedia().add(MOTION_OK, () => {
-      gsap.to('.dot--running', { opacity: 0.55, duration: 1.2, ease: 'sine.inOut', repeat: -1, yoyo: true });
+      return pauseWhenIdle(gsap.to('.dot--running', { opacity: 0.55, duration: 1.2, ease: 'sine.inOut', repeat: -1, yoyo: true }));
     });
   }, { dependencies: [runningKey, tab], scope: main, revertOnUpdate: true });
 
