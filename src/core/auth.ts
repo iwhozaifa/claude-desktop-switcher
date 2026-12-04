@@ -29,7 +29,7 @@ export type CookieExpiry =
 export const SESSION_COOKIE = 'sessionKey';
 const WEBKIT_EPOCH_OFFSET_MS = 11_644_473_600_000;
 
-/** Chromium stores expiry as microseconds since 1601-01-01 UTC. 0 means a session cookie. */
+/** Chromium stores expiry as microseconds since 1601-01-01 UTC (beyond JS safe integers). 0 means a session cookie. */
 export function webkitToUnixMs(value: bigint | number): number | null {
   const v = BigInt(value);
   if (v <= 0n) return null;
@@ -47,12 +47,13 @@ export function readCookieExpiry(dataDir: string, openDb: OpenDb): CookieExpiry 
   try {
     db = openDb(file);
     const row = db.prepare(
-      "SELECT expires_utc FROM cookies WHERE name = ? AND host_key IN ('.claude.ai', 'claude.ai') ORDER BY expires_utc DESC LIMIT 1",
+      // Divided in SQL so only safe-integer milliseconds reach JS.
+      "SELECT expires_utc / 1000 AS ms1601 FROM cookies WHERE name = ? AND host_key IN ('.claude.ai', 'claude.ai') ORDER BY expires_utc DESC LIMIT 1",
     ).get(SESSION_COOKIE);
     if (!row) return { kind: 'absent' };
-    const raw = row['expires_utc'];
+    const raw = row['ms1601'];
     if (typeof raw !== 'number' && typeof raw !== 'bigint') return { kind: 'unreadable' };
-    const expiresAt = webkitToUnixMs(raw);
+    const expiresAt = webkitToUnixMs(BigInt(raw) * 1000n);
     return expiresAt === null ? { kind: 'absent' } : { kind: 'ok', expiresAt };
   } catch (e) {
     const msg = e instanceof Error ? e.message : '';
