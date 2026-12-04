@@ -259,3 +259,7 @@ dialog ol li { margin-bottom: 6px; }
   .spinner { animation-duration: 3s; }
   * { transition: none !important; }
 }
+
+/* An open menu must paint above neighbouring cards (each card is its own stacking context). */
+.card:has(.menu), .code-row:has(.menu) { z-index: 5; }
+.code-row { position: relative; }
