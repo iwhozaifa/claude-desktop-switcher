@@ -17,7 +17,14 @@ const Process32NextW = k32.func('bool __stdcall Process32NextW(void*, _Inout_ PR
 const CloseHandle = k32.func('bool __stdcall CloseHandle(void*)');
 const OpenProcess = k32.func('void* __stdcall OpenProcess(uint32, bool, uint32)');
 const NtQueryInformationProcess = ntdll.func('int32 __stdcall NtQueryInformationProcess(void*, int, _Out_ uint8_t*, uint32, _Out_ uint32*)');
-const AllowSetForegroundWindow = user32.func('bool __stdcall AllowSetForegroundWindow(uint32)');
+const EnumWindowsProc = koffi.proto('bool __stdcall EnumWindowsProc(void* hwnd, intptr_t lParam)');
+const EnumWindows = user32.func('bool __stdcall EnumWindows(EnumWindowsProc* cb, intptr_t lParam)');
+const GetWindowThreadProcessId = user32.func('uint32 __stdcall GetWindowThreadProcessId(void* hwnd, _Out_ uint32* pid)');
+const GetWindowTextLengthW = user32.func('int __stdcall GetWindowTextLengthW(void* hwnd)');
+const IsWindowVisible = user32.func('bool __stdcall IsWindowVisible(void* hwnd)');
+const IsIconic = user32.func('bool __stdcall IsIconic(void* hwnd)');
+const ShowWindow = user32.func('bool __stdcall ShowWindow(void* hwnd, int cmd)');
+const SetForegroundWindow = user32.func('bool __stdcall SetForegroundWindow(void* hwnd)');
 
 const TH32CS_SNAPPROCESS = 0x2;
 const PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
@@ -61,7 +68,22 @@ export function listClaudeProcesses(): RawProcess[] {
   return out;
 }
 
-/** Lets the Claude instance we re-invoke bring its existing window to the front. */
-export function allowAnyForeground(): void {
-  AllowSetForegroundWindow(0xffffffff);
+/**
+ * Brings a running Claude instance's window to the front. Re-launching a running profile is not an
+ * option: Claude's second instance shows "failed to launch" instead of handing over (seen in testing).
+ * Returns false when the instance has no titled window (e.g. it lives only in the tray).
+ */
+export function focusProcessWindow(pid: number): boolean {
+  const titled: Array<{ hwnd: unknown; visible: boolean }> = [];
+  const cb = koffi.register((hwnd: unknown) => {
+    const owner = [0];
+    GetWindowThreadProcessId(hwnd, owner);
+    if (owner[0] === pid && GetWindowTextLengthW(hwnd) > 0) titled.push({ hwnd, visible: IsWindowVisible(hwnd) });
+    return true;
+  }, koffi.pointer(EnumWindowsProc));
+  try { EnumWindows(cb, 0); } finally { koffi.unregister(cb); }
+  const target = titled.find((w) => w.visible) ?? null;
+  if (!target) return false;
+  if (IsIconic(target.hwnd)) ShowWindow(target.hwnd, 9 /* SW_RESTORE */);
+  return SetForegroundWindow(target.hwnd);
 }

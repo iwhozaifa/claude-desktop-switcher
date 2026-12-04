@@ -13,7 +13,7 @@ import { ensureVmLink, mcpSyncBack, mcpSyncIn, seedMcpFromDefault, VM_DIR, vmLin
 import { loadStore, saveStore, type DesktopProfile, type Settings, type Store } from '../core/store';
 import { readPlanUsage } from '../core/usage';
 import type { CardVM, ProfilesVM, Result } from '../ipc-types';
-import { allowAnyForeground, listClaudeProcesses } from './win32';
+import { focusProcessWindow, listClaudeProcesses } from './win32';
 
 const openDb: OpenDb = (file) => new DatabaseSync(file, { readOnly: true }) as unknown as ReturnType<OpenDb>;
 const err = (error: string): { ok: false; error: string } => ({ ok: false, error });
@@ -225,6 +225,9 @@ export class Controller {
   launch(id: string): Result {
     if (id === 'default') {
       if (!this.install) return err('Claude Desktop was not found.');
+      // Window first; if it only lives in the tray, a no-argument launch is what the Start menu does and Claude surfaces it.
+      const pid = this.running.get(pathKey(this.install.defaultDataDir));
+      if (pid !== undefined && focusProcessWindow(pid)) return { ok: true };
       return this.spawnDetached(desktopSpawn(this.install, null));
     }
     const found = findProfile(this.store, id);
@@ -239,22 +242,23 @@ export class Controller {
     }
     if (!this.install) return err('Claude Desktop was not found.');
     const p = found.profile;
-    // Already running: re-invoking makes Claude's single-instance handler focus the existing window.
-    if (!this.isRunning(p.dataDir)) {
-      mkdirSync(p.dataDir, { recursive: true });
-      try {
-        if (mcpSyncIn(this.pool, p.dataDir)) this.log('info', 'mcp sync-in', { profile: p.id });
-        ensureVmLink(p.dataDir, this.pool);
-      } catch (e) {
-        this.log('warn', 'shared state prep failed; launching anyway', { profile: p.id, error: e });
-      }
+    // Never re-launch a running profile: Claude's second instance errors instead of handing over.
+    const pid = this.running.get(pathKey(p.dataDir));
+    if (pid !== undefined) {
+      return focusProcessWindow(pid) ? { ok: true } : err(`${p.name} is running in the background. Open it from its Claude icon in the system tray.`);
+    }
+    mkdirSync(p.dataDir, { recursive: true });
+    try {
+      if (mcpSyncIn(this.pool, p.dataDir)) this.log('info', 'mcp sync-in', { profile: p.id });
+      ensureVmLink(p.dataDir, this.pool);
+    } catch (e) {
+      this.log('warn', 'shared state prep failed; launching anyway', { profile: p.id, error: e });
     }
     return this.spawnDetached(desktopSpawn(this.install, p.dataDir));
   }
 
   private spawnDetached({ file, args }: Spawn): Result {
     try {
-      allowAnyForeground();
       const child = spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: false });
       child.on('error', (e) => this.log('error', 'spawn failed', { file, error: e }));
       child.unref();
