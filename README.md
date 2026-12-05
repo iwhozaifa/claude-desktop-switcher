@@ -31,6 +31,10 @@ read from local files only, and shown as "unknown" whenever they can't be read.
   Cowork VM (`vm_bundles`, via a directory junction to `ClaudeProfiles\_shared`). Caches are **not** shared: Chromium's
   cache is unsafe across processes running at the same time. The Default keeps its own of both. "Copy MCP servers from
   Default" in Settings makes a read-only copy out of it.
+- **Connectors are per claude.ai account, not per profile folder.** Connectors (remote MCPs) are stored on Anthropic's
+  side, on the account that added them. If you add one at claude.ai in a browser signed into your Default account, it
+  lands on the Default, whichever profile you meant it for. Add connectors from inside the profile's own Claude window,
+  or from a separate browser profile (Chrome/Edge) signed into that account.
 
 ## Adding a Desktop account
 

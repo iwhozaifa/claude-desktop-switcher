@@ -34,6 +34,9 @@ Run in `C:\dev\claude-profile-switcher` with `npm run dev`. Tick each item. ✅ 
 - ☐ Start Cowork in a managed profile and confirm `CoworkVMService` accepts the junctioned VM (spike S7b).
 - ☐ Replace a profile's `vm_bundles` junction with a real folder → health banner → **Repair** → the folder is moved to `vm_bundles.replaced-<time>` and the junction is restored.
 - ☐ Settings › Copy MCP servers from Default → launch a managed profile → its MCP servers match.
+- ☐ Spike S9: in a signed-in managed Desktop profile, Settings › Connectors › Connect one connector → finish the browser
+  OAuth → note which window the `claude://` link opens (Default or profile) and which account lists the connector
+  afterwards. Record the outcome only in RESEARCH.md S9, never the URL.
 
 ## Shortcuts and tray
 - ☐ Create shortcut on the Default and on a profile → the `.lnk` on the Desktop launches it without the switcher.

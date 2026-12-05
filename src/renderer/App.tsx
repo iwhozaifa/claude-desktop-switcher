@@ -155,6 +155,7 @@ export function App() {
               <span aria-hidden="true">⚠</span>
               <div>
                 <strong>Hooks can mix accounts.</strong> Each profile uses its own <code>CLAUDE_CONFIG_DIR</code>, but hooks or scripts that hard-code <code>~/.claude</code> will silently read and write your default account's folder.
+                <br /><strong>Connectors follow the browser's account.</strong> Connectors added at claude.ai belong to whichever account that browser is signed into. Add them in a browser profile signed into this account, not one signed into your Default.
                 {info && !info.cliFound && <><br /><strong>Claude Code CLI not found.</strong> Install it, or set its path in Settings.</>}
               </div>
             </div>
